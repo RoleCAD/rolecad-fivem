@@ -125,19 +125,22 @@ CreateThread(function()
     end
 end)
 
+-- Players whose game has loaded this resource. Before that it would miss its duty and its radio channel.
+local ready = {}
+
 -- Notices new characters, job changes and logouts, one player at a time.
 CreateThread(function()
     if KEY == '' then return end
     while true do
         for _, player in ipairs(GetPlayers()) do
-            refresh(tonumber(player))
+            if ready[tonumber(player)] then refresh(tonumber(player)) end
             Wait(100)
         end
         Wait(2000)
     end
 end)
 
-AddEventHandler('playerDropped', function() Radio.forget(source) forget(source) end)
+AddEventHandler('playerDropped', function() ready[source] = nil Radio.forget(source) forget(source) end)
 
 ---------------------------------------------------------------------------------------------------
 -- Requests by players
@@ -167,6 +170,8 @@ local function place(at)
     if type(at) ~= 'table' then return nil, nil, '' end
     return number(at.x), number(at.y), text(at.location, 80)
 end
+
+on('ready', 1000, function(source) ready[source] = true refresh(source) end)
 
 on('position', 1000, function(source, at)
     local x, y, location = place(at)

@@ -48,8 +48,8 @@ body { font: 16px/1.4 "Segoe UI", system-ui, sans-serif; color: #f3f6fa; user-se
 #unit em:empty { display: none; }
 
 #bodycam {
-  position: absolute; top: 28px; left: 28px; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
-  background: rgba(13, 24, 35, .88); border: 1px solid #2b343f; border-radius: 8px; transform-origin: top left;
+  position: absolute; top: 28px; left: 0; right: 0; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: rgba(13, 24, 35, .88); border: 1px solid #2b343f; border-radius: 8px; transform-origin: top center;
 }
 #bodycam i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b42; animation: blink 1.4s steps(2, jump-none) infinite; }
 @keyframes blink { to { opacity: .25; } }

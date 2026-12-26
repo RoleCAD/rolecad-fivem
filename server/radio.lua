@@ -13,7 +13,9 @@ local BACKENDS = {
     },
     {
         resource = 'saltychat',
-        join = function(source, channel) exports.saltychat:SetPlayerRadioChannel(source, tostring(channel), true) end,
+        -- The server export does nothing while a player has a main channel, for example from a radio item. The one on the
+        -- client replaces it, as pma-voice does.
+        join = function(source, channel) TriggerClientEvent('rolecad:saltychat', source, tostring(channel)) end,
         leave = function(source, channel) exports.saltychat:RemovePlayerRadioChannel(source, tostring(channel)) end,
     },
 }
@@ -34,7 +36,6 @@ function Radio.tune(source, channel)
     tuned[source] = nil
     if not backend then return end
     local ok, problem = pcall(function()
-        -- SaltyChat refuses a second main channel, so the old one goes first.
         if before and before ~= channel then backend.leave(source, before) end
         if channel then backend.join(source, channel) end
     end)

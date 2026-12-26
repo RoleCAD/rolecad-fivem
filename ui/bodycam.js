@@ -1,6 +1,6 @@
 /* Records what the player sees, without sound, and hands the clip to rolecad.app. */
 (() => {
-  const HEIGHT = 540, FPS = 15, BITS = 900_000, MAX_BYTES = 12 * 1024 * 1024;
+  const WIDTH = 1280, HEIGHT = 540, FPS = 15, BITS = 900_000, MAX_BYTES = 12 * 1024 * 1024;
   const badge = $("bodycam");
   let running = null; // the recording
   let clip = null;    // a finished clip that waits for its address
@@ -14,8 +14,8 @@
   };
 
   /** A canvas that shows the picture of the game. */
-  function gameView(width) {
-    const canvas = Object.assign(document.createElement("canvas"), { width, height: HEIGHT });
+  function gameView(width, height) {
+    const canvas = Object.assign(document.createElement("canvas"), { width, height });
     const gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
     if (!gl) throw new Error("no WebGL");
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -35,16 +35,17 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.viewport(0, 0, width, HEIGHT);
+    gl.viewport(0, 0, width, height);
     return { canvas, draw: () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4), free: () => gl.getExtension("WEBGL_lose_context")?.loseContext() };
   }
 
   function start({ seconds, callsign }) {
     if (running || clip) return tell("bodycam", { state: "busy" });
     try {
-      const width = Math.min(1280, Math.round((HEIGHT * innerWidth) / innerHeight / 2) * 2);
-      const game = gameView(width);
-      const canvas = Object.assign(document.createElement("canvas"), { width, height: HEIGHT });
+      const scale = Math.min(WIDTH / innerWidth, HEIGHT / innerHeight);
+      const [width, height] = [innerWidth, innerHeight].map((size) => Math.round((size * scale) / 2) * 2);
+      const game = gameView(width, height);
+      const canvas = Object.assign(document.createElement("canvas"), { width, height });
       const context = canvas.getContext("2d", { alpha: false });
       const recorder = new MediaRecorder(canvas.captureStream(FPS), { mimeType: "video/webm;codecs=vp8", videoBitsPerSecond: BITS });
       const chunks = [], began = Date.now();

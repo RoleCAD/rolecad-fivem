@@ -84,3 +84,5 @@ addEventListener("message", ({ source, data }) => {
 });
 addEventListener("keydown", (event) => { if (event.key === "Escape") tell("close"); });
 $("close").addEventListener("click", () => tell("close"));
+// After the other script as well.
+addEventListener("load", () => tell("ready"));

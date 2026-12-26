@@ -11,7 +11,7 @@ Connects a FiveM server to [RoleCAD](https://rolecad.app), a free, hosted dispat
 ## Install
 
 1. Create your server on [rolecad.app](https://rolecad.app/signup), then a key under **Settings > FiveM server**.
-2. Download `rolecad.zip` from the [latest release](https://github.com/RoleCAD/rolecad/releases/latest) and unpack it into `resources`. The folder has to be named `rolecad`.
+2. Download `rolecad.zip` from the [latest release](https://github.com/RoleCAD/rolecad-fivem/releases/latest) and unpack it into `resources`. The folder has to be named `rolecad`.
 3. Add this to the end of `server.cfg`, after your framework and oxmysql:
 
 ```
@@ -54,7 +54,7 @@ exports.rolecad:OpenTablet(source)
 
 ## Help
 
-Open an [issue](https://github.com/RoleCAD/rolecad/issues) or write to hello@rolecad.app. Please leave your server key out of both.
+Open an [issue](https://github.com/RoleCAD/rolecad-fivem/issues) or write to hello@rolecad.app. Please leave your server key out of both.
 
 ## License
 

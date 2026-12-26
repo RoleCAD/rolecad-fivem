@@ -99,6 +99,8 @@ RegisterNetEvent('rolecad:reset', function()
     ui('unload')
 end)
 
+-- The page is the last part to load.
+RegisterNUICallback('ready', function(_, done) TriggerServerEvent('rolecad:ready') done({}) end)
 RegisterNUICallback('close', function(_, done) closeTablet() done({}) end)
 -- The page freed its memory after a while.
 RegisterNUICallback('unloaded', function(_, done) loadedAt = nil done({}) end)
@@ -153,6 +155,8 @@ local function mark(event)
     EndTextCommandSetBlipName(blip)
     SetTimeout(look.seconds * 1000, function() RemoveBlip(blip) end)
 end
+
+RegisterNetEvent('rolecad:saltychat', function(channel) exports.saltychat:SetRadioChannel(channel, true) end)
 
 RegisterNetEvent('rolecad:event', function(event)
     local heading = ({ call = 'newCall', assigned = 'yourCall', panic = 'panic' })[event.type]
