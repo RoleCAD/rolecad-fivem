@@ -1,0 +1,56 @@
+/* The game shows this page over the whole window; everything is laid out for 1080 pixels of height. */
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: transparent; }
+body { font: 16px/1.4 "Segoe UI", system-ui, sans-serif; color: #f3f6fa; user-select: none; }
+
+#tablet {
+  position: absolute; top: 50%; left: 50%; width: 1520px; height: 940px; padding: 26px;
+  background: #11161c; border: 2px solid #2b343f; border-radius: 40px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+#screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0d1823; border-radius: 16px; }
+#screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; }
+#screen iframe.ready { opacity: 1; }
+#loading { position: absolute; inset: 0; display: grid; place-items: center; color: #a9b6c4; }
+#close {
+  position: absolute; top: -18px; right: -18px; width: 44px; height: 44px; font: 26px/1 system-ui, sans-serif;
+  color: #f3f6fa; background: #11161c; border: 2px solid #2b343f; border-radius: 50%; cursor: pointer;
+}
+#close:hover, #close:focus-visible { background: #cc2b31; border-color: #cc2b31; outline: none; }
+
+#notes { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 10px; width: 380px; padding: 28px; pointer-events: none; transform-origin: top right; }
+/* Below the buttons of the open tablet. */
+#tablet:not([hidden]) ~ #notes { top: auto; bottom: 50px; flex-direction: column-reverse; transform-origin: bottom right; }
+.note { padding: 12px 16px; background: rgba(13, 24, 35, .94); border: 1px solid #2b343f; border-radius: 10px; animation: in .18s ease-out; }
+.note small { display: block; font-size: 13px; font-weight: 600; color: #7db8ff; }
+.note strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.note p { color: #c0cbd7; white-space: pre-line; overflow-wrap: anywhere; }
+.note.error, .note.warning { border-color: #a86b12; }
+.note.panic { background: #a51d23; border-color: #ff7a7f; }
+.note.panic small, .note.panic p { color: #ffe1e2; }
+.note.assigned { background: #0b4fc4; border-color: #5ea2ff; }
+.note.assigned small, .note.assigned p { color: #e0edff; }
+@keyframes in { from { opacity: 0; transform: translateX(24px); } }
+@media (prefers-reduced-motion: reduce) { .note { animation: none; } }
+
+#unit {
+  position: absolute; right: 28px; bottom: 28px; display: flex; align-items: center; gap: 8px; padding: 7px 13px;
+  background: rgba(13, 24, 35, .88); border: 1px solid #2b343f; border-radius: 8px; transform-origin: bottom right;
+}
+#unit i { width: 10px; height: 10px; border-radius: 50%; background: #8a97a5; }
+#unit span { color: #c0cbd7; }
+#unit[data-status="available"] i { background: #35c46a; }
+#unit[data-status="enroute"] i, #unit[data-status="transport"] i { background: #4c9bff; }
+#unit[data-status="onscene"] i { background: #ffb020; }
+#unit[data-status="busy"] i { background: #ff6a3d; }
+#unit[data-status="panic"] i { background: #ff3b42; }
+#unit em { padding-left: 8px; font-style: normal; color: #c0cbd7; border-left: 1px solid #2b343f; }
+#unit em:empty { display: none; }
+
+#bodycam {
+  position: absolute; top: 28px; left: 28px; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: rgba(13, 24, 35, .88); border: 1px solid #2b343f; border-radius: 8px; transform-origin: top left;
+}
+#bodycam i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b42; animation: blink 1.4s steps(2, jump-none) infinite; }
+@keyframes blink { to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { #bodycam i { animation: none; } }
