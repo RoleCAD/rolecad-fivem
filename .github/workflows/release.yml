@@ -1,0 +1,25 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag matches the version in fxmanifest.lua
+        run: grep -qxF "version '${GITHUB_REF_NAME#v}'" fxmanifest.lua
+      - name: Pack the folder "rolecad"
+        run: |
+          mkdir -p "$RUNNER_TEMP/rolecad"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/rolecad" --exclude=.github
+          cd "$RUNNER_TEMP" && zip -qrX rolecad.zip rolecad
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # checkout turns an annotated tag into a plain one, so its text is fetched again.
+          git fetch -q --force origin "$GITHUB_REF:$GITHUB_REF"
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP/rolecad.zip" --title "$GITHUB_REF_NAME" --notes "$(git tag -l --format='%(contents)' "$GITHUB_REF_NAME")"
