@@ -1,6 +1,6 @@
 # RoleCAD for FiveM
 
-Connects a FiveM server to [RoleCAD](https://rolecad.app), a free, hosted dispatch and records system (CAD/MDT) for police, ambulance, fire, mechanics and court.
+Connects a FiveM or [FasterMP](https://fastermp.app) server to [RoleCAD](https://rolecad.app), a free, hosted dispatch and records system (CAD/MDT) for police, ambulance, fire, mechanics and court.
 
 - **Tablet** in the game, on F9 or `/mdt`
 - **Calls** with `/911` and `/311`, a panic button, and units live on the map
@@ -23,6 +23,31 @@ ensure rolecad
 Keep the key secret. It belongs in `server.cfg` only, never in `config.lua`.
 
 Check **Settings > FiveM server** after restarting for the latest sync result and the number of characters and vehicles scanned. Framework sync needs oxmysql. Without a framework, players link themselves with `/cadlink`.
+
+## FasterMP (beta)
+
+The same folder runs on a FasterMP server. Put the key into `server.toml` instead of `server.cfg`, and allow the resource to reach rolecad.app. If a section already exists, add the line to it:
+
+```toml
+[convars]
+rolecad_key = "rcad_..."
+
+[network.resources]
+rolecad = ["rolecad.app"]
+
+[network.pages]
+rolecad = ["rolecad.app"]
+```
+
+Then restart the server. Keep the key out of `[convars_players]`, which every player can read.
+
+- The tablet opens with **F7** or `/mdt`, because F9 is the console of FasterMP. The first time, FasterMP asks the player to allow rolecad.app. After a yes, press F7 again. Someone who said no can type `nui net approve rolecad` in the F9 console.
+- The tablet needs the Windows client. Commands work everywhere.
+- Calls, duty, status, panic alarm, plate checks and GPS work. The dispatch shows a map of Leonida. It has no postal codes.
+- Not available there: bodycam, radio channels, automatic plate alerts, sync, and the tablet in the hands of the character.
+- Players link themselves with `/cadlink`, unless `Config.GetCharacter` returns a job.
+
+Tested with the server and script engine of FasterMP build 213, not yet with players in the game. Please report what you find.
 
 ## Commands
 

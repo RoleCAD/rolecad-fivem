@@ -29,7 +29,8 @@ local ANIMATION <const> = 'amb@code_human_in_bus_passenger_idles@female@tablet@b
 local TABLET <const> = `prop_cs_tablet`
 
 local function hold()
-    if not Config.TabletAnimation or IsPedInAnyVehicle(PlayerPedId(), false) then return end
+    -- FasterMP has neither this animation nor a way to make the prop.
+    if FASTERMP or not Config.TabletAnimation or IsPedInAnyVehicle(PlayerPedId(), false) then return end
     RequestAnimDict(ANIMATION)
     RequestModel(TABLET)
     local deadline = GetGameTimer() + 2000
@@ -68,8 +69,16 @@ local function closeTablet()
     end)
 end
 
+--- FasterMP shows a website only after the player allowed it. After a yes it loads the page again, and the next key press opens the tablet.
+local function allowed()
+    if not FASTERMP then return true end
+    local asked, why = RequestNuiNetwork()
+    if not asked and why ~= 'allowed already' then notify(L('tabletBlocked', why), 'error') end
+    return why == 'allowed already'
+end
+
 local function openTablet(url)
-    if tabletOpen then return end
+    if tabletOpen or not allowed() then return end
     tabletOpen = true
     if url then loadedAt = GetGameTimer() end
     ui('open', { url = url, loading = L('loading'), closeLabel = L('close') })
@@ -99,8 +108,6 @@ RegisterNetEvent('rolecad:reset', function()
     ui('unload')
 end)
 
--- The page is the last part to load.
-RegisterNUICallback('ready', function(_, done) TriggerServerEvent('rolecad:ready') done({}) end)
 RegisterNUICallback('close', function(_, done) closeTablet() done({}) end)
 -- The page freed its memory after a while.
 RegisterNUICallback('unloaded', function(_, done) loadedAt = nil done({}) end)
@@ -120,6 +127,14 @@ end)
 local function showUnit()
     ui('unit', Config.ShowUnitCard and unit and { callsign = unit.callsign, status = unit.status, label = L('status')[unit.status], radio = unit.channel and L('channel', unit.channel) } or {})
 end
+
+-- The page is the last part to load. FasterMP can load it again later, without the tablet and the card it had.
+RegisterNUICallback('ready', function(_, done)
+    loadedAt = nil
+    if unit then showUnit() end
+    TriggerServerEvent('rolecad:ready')
+    done({})
+end)
 
 RegisterNetEvent('rolecad:unit', function(callsign, status, department, channel)
     if callsign and not unit then lastPosition = nil end
@@ -283,7 +298,9 @@ if Config.Radio then
         TriggerServerEvent('rolecad:radio', tonumber(channel))
     end)
 end
-command('bodycam', toggleBodycam)
+-- FasterMP does not give the picture of the game to a page.
+local bodycam = Config.Commands.bodycam and not FASTERMP
+if bodycam then command('bodycam', toggleBodycam) end
 command('link', function(code) TriggerServerEvent('rolecad:link', code) end)
 command('status', function(status, name)
     if not Locales.en.status[status] then return notify(L('statusUsage', name), 'warning') end
@@ -298,8 +315,8 @@ command('plate', function(plate, name)
 end)
 
 RegisterCommand('rolecad_tablet', requestTablet, false)
-RegisterKeyMapping('rolecad_tablet', 'RoleCAD tablet', 'keyboard', Config.TabletKey)
-if Config.Commands.bodycam then
+RegisterKeyMapping('rolecad_tablet', 'RoleCAD tablet', 'keyboard', FASTERMP and Config.TabletKeyFasterMP or Config.TabletKey)
+if bodycam then
     RegisterCommand('rolecad_bodycam', toggleBodycam, false)
     RegisterKeyMapping('rolecad_bodycam', 'RoleCAD bodycam', 'keyboard', Config.BodycamKey)
 end

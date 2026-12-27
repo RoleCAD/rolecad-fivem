@@ -100,7 +100,7 @@ CreateThread(function()
                 p.changed, p.sent = false, now
             end
         end
-        local reply, status = Api('heartbeat', { sync = SyncReport, version = VERSION, framework = Framework.name, players = GetNumPlayerIndices(), since = cursor, units = units })
+        local reply, status = Api('heartbeat', { sync = SyncReport, version = VERSION, framework = FASTERMP and 'fastermp' or Framework.name, players = GetNumPlayerIndices(), since = cursor, units = units })
         if reply then
             cursor, failures = reply.cursor, 0
             if GlobalState['rolecad:locale'] ~= reply.locale then GlobalState['rolecad:locale'] = reply.locale end

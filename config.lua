@@ -1,11 +1,13 @@
 -- The server key does not belong here. Put it into server.cfg:
 --   set rolecad_key "rcad_..."
 --   ensure rolecad
+-- On FasterMP it goes into server.toml, see README.md.
 
 Config = {}
 
 -- Key that opens the tablet. Players can change it in the FiveM settings.
 Config.TabletKey = 'F9'
+Config.TabletKeyFasterMP = 'F7' -- FasterMP opens its own console with F9
 
 -- Chat commands. Set one to false to switch it off, or rename it if another script uses it.
 Config.Commands = {

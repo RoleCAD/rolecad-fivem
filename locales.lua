@@ -1,7 +1,10 @@
+-- FasterMP runs this FiveM resource too. Its scripts are Luau, those of FiveM Lua 5.4.
+FASTERMP = _VERSION:find('^Luau') ~= nil
+
 -- The language comes from the settings of your server on rolecad.app.
 Locales = {
     en = {
-        noKey = 'rolecad_key is missing. Create a key on rolecad.app under Settings, FiveM server, and add it to server.cfg.',
+        noKey = 'rolecad_key is missing. Create a key on rolecad.app under Settings, FiveM server, and add it to server.cfg (FasterMP: server.toml).',
         badKey = 'rolecad.app does not know this key. Create a new one under Settings, FiveM server.',
         connected = 'Connected to rolecad.app',
         offline = 'rolecad.app does not answer (%s). Trying again.',
@@ -31,6 +34,7 @@ Locales = {
         yourCall = 'Your call',
         panic = 'Panic button',
         loading = 'Opening the tablet',
+        tabletBlocked = 'FasterMP does not show the tablet: %s',
         close = 'Close',
         noVoice = 'No voice script is running (pma-voice or SaltyChat).',
         radioUsage = 'Use: /%s 1 to %d',
@@ -46,7 +50,7 @@ Locales = {
         vehicle = { valid = 'Registered', expired = 'Expired', stolen = 'Stolen', impounded = 'Impounded' },
     },
     de = {
-        noKey = 'rolecad_key fehlt. Erstell einen Schlüssel auf rolecad.app unter Einstellungen, FiveM-Server, und trag ihn in die server.cfg ein.',
+        noKey = 'rolecad_key fehlt. Erstell einen Schlüssel auf rolecad.app unter Einstellungen, FiveM-Server, und trag ihn in die server.cfg ein (FasterMP: server.toml).',
         badKey = 'rolecad.app kennt diesen Schlüssel nicht. Erstell einen neuen unter Einstellungen, FiveM-Server.',
         connected = 'Mit rolecad.app verbunden',
         offline = 'rolecad.app antwortet nicht (%s). Neuer Versuch folgt.',
@@ -76,6 +80,7 @@ Locales = {
         yourCall = 'Dein Einsatz',
         panic = 'Panikknopf',
         loading = 'Tablet wird geöffnet',
+        tabletBlocked = 'FasterMP zeigt das Tablet nicht: %s',
         close = 'Schließen',
         noVoice = 'Es läuft kein Voice-Script (pma-voice oder SaltyChat).',
         radioUsage = 'So geht es: /%s 1 bis %d',
@@ -91,7 +96,7 @@ Locales = {
         vehicle = { valid = 'Zugelassen', expired = 'Abgelaufen', stolen = 'Gestohlen', impounded = 'Sichergestellt' },
     },
     fr = {
-        noKey = 'rolecad_key est absent. Créez une clé sur rolecad.app dans Paramètres, Serveur FiveM, et ajoutez-la à server.cfg.',
+        noKey = 'rolecad_key est absent. Créez une clé sur rolecad.app dans Paramètres, Serveur FiveM, et ajoutez-la à server.cfg (FasterMP : server.toml).',
         badKey = 'rolecad.app ne connaît pas cette clé. Créez-en une nouvelle dans Paramètres, Serveur FiveM.',
         connected = 'Connecté à rolecad.app',
         offline = 'rolecad.app ne répond pas (%s). Nouvel essai.',
@@ -121,6 +126,7 @@ Locales = {
         yourCall = 'Votre appel',
         panic = 'Bouton panique',
         loading = 'Ouverture de la tablette',
+        tabletBlocked = 'FasterMP n\'affiche pas la tablette : %s',
         close = 'Fermer',
         noVoice = 'Aucun script vocal ne tourne (pma-voice ou SaltyChat).',
         radioUsage = 'Utilisez : /%s 1 à %d',
