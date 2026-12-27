@@ -171,7 +171,8 @@ RegisterNetEvent('rolecad:event', function(event)
     if event.type == 'assigned' and event.x and event.y then SetNewWaypoint(event.x + 0.0, event.y + 0.0) end
 end)
 
-RegisterNetEvent('rolecad:plate', function(result, model)
+RegisterNetEvent('rolecad:plate', function(result, model, automatic)
+    if automatic then PlaySoundFrontend(-1, 'Text_Arrive_Tone', 'Phone_SoundSet_Default', true) end
     if not result.found and #result.alerts == 0 then return notify(L('plateUnknown', result.plate), 'warning') end
     local lines = {}
     if result.owner then lines[#lines + 1] = L('plateOwner', result.owner) end
@@ -227,6 +228,34 @@ local function nearestVehicle()
         if vehicle ~= own and away < distance then best, distance = vehicle, away end
     end
     return best
+end
+
+if Config.Anpr then
+    local models = {}
+    for _, name in ipairs(Config.Anpr) do models[joaat(name)] = true end
+    CreateThread(function()
+        local last, scannedAt
+        while true do
+            Wait(2500)
+            if unit and unit.department == 'police' then
+                local ped = PlayerPedId()
+                local car = GetVehiclePedIsIn(ped, false)
+                if car ~= 0 and models[GetEntityModel(car)] and GetPedInVehicleSeat(car, -1) == ped then
+                    local target = nearestVehicle()
+                    if target and HasEntityClearLosToEntity(car, target, 17) then
+                        local pos = GetEntityCoords(target)
+                        local offset = GetOffsetFromEntityGivenWorldCoords(car, pos.x, pos.y, pos.z)
+                        local plate, now = GetVehicleNumberPlateText(target), GetGameTimer()
+                        if offset.y > 0 and math.abs(offset.x) < 4 and plate and (plate ~= last or now - scannedAt >= 60000) then
+                            TriggerServerEvent('rolecad:anpr', plate)
+                            last, scannedAt = plate, now
+                            Wait(3000)
+                        end
+                    end
+                end
+            end
+        end
+    end)
 end
 
 local function command(key, handler, help)

@@ -25,6 +25,10 @@ Config.Commands = {
 Config.EmergencyTargets = { 'police', 'ems' }
 Config.InfoTargets = { 'police', 'mechanic' }
 
+-- Automatic plate alerts for on-duty police drivers. Set to false to disable.
+-- Add custom patrol vehicle spawn names here.
+Config.Anpr = { 'police', 'police2', 'police3', 'police4', 'sheriff', 'sheriff2' }
+
 -- Seconds between two calls by the same player.
 Config.CallCooldown = 30
 

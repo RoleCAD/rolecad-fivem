@@ -100,7 +100,7 @@ CreateThread(function()
                 p.changed, p.sent = false, now
             end
         end
-        local reply, status = Api('heartbeat', { version = VERSION, framework = Framework.name, players = GetNumPlayerIndices(), since = cursor, units = units })
+        local reply, status = Api('heartbeat', { sync = SyncReport, version = VERSION, framework = Framework.name, players = GetNumPlayerIndices(), since = cursor, units = units })
         if reply then
             cursor, failures = reply.cursor, 0
             if GlobalState['rolecad:locale'] ~= reply.locale then GlobalState['rolecad:locale'] = reply.locale end
@@ -236,6 +236,22 @@ on('clip', 1500, function(source)
     local reply = character and Api('clip', { id = character.id })
     if not reply or not reply.url then notifyError(source, reply) end
     TriggerClientEvent('rolecad:clip', source, reply and reply.url)
+end)
+
+-- Automatic scans share a per-server budget so dispatch and heartbeats keep working.
+local nextScan = 0
+on('anpr', 5000, function(source, plate)
+    local character = characters[source]
+    local duty = character and onDuty[character.id]
+    if not Config.Anpr or not duty or duty[3] ~= 'police' or type(plate) ~= 'string' or not plate:match('%w') then return end
+    local now = GetGameTimer()
+    if now < nextScan then return end
+    nextScan = now + 300
+    local reply = Api('plate', { id = character.id, plate = text(plate, 16) })
+    if not reply or reply.error or not characters[source] or characters[source].id ~= character.id or not onDuty[character.id] or onDuty[character.id][3] ~= 'police' then return end
+    if reply.status == 'stolen' or #(reply.alerts or {}) > 0 then
+        TriggerClientEvent('rolecad:plate', source, reply, '', true)
+    end
 end)
 
 on('plate', 1000, function(source, plate, model)

@@ -52,7 +52,11 @@ local function push(list, rows)
             for _, row in ipairs(rows) do sent[list][row.id or row.plate] = nil end -- next round again
             error(L('syncFailed', list, status), 0)
         end
-        if reply.full and not full then full = true print('^3[rolecad] ' .. L('syncFull') .. '^0') end
+        if reply.full then
+            if not full then print('^3[rolecad] ' .. L('syncFull') .. '^0') end
+            full = true
+            for _, row in ipairs(rows) do sent[list][row.id or row.plate] = nil end
+        end
         Wait(250)
     end
 end
@@ -62,7 +66,8 @@ local function walk(list, sql, key, map)
     local last, total = '', 0
     while true do
         local rows = query(sql, { last, PAGE })
-        if not rows or #rows == 0 then return total end
+        if not rows then error('Database query failed: ' .. list, 0) end
+        if #rows == 0 then return total end
         local batch = {}
         for _, row in ipairs(rows) do
             local item = map(row)
@@ -125,15 +130,19 @@ local function syncEsx()
     return people, cars
 end
 
+SyncReport = { state = Config.Sync and 'starting' or 'disabled' }
 CreateThread(function()
     if not Config.Sync or GetConvar('rolecad_key', '') == '' then return end
     Wait(15000) -- the framework and its tables come first
     Framework.detect()
-    if Framework.name == 'standalone' then return end
-    if GetResourceState('oxmysql') ~= 'started' then print('^3[rolecad] ' .. L('syncOff') .. '^0') return end
+    if Framework.name == 'standalone' then SyncReport.state = 'standalone' return end
+    if GetResourceState('oxmysql') ~= 'started' then SyncReport.state = 'mysql' print('^3[rolecad] ' .. L('syncOff') .. '^0') return end
     local first = true
     while true do
+        full = false
         local ok, people, cars = pcall(Framework.name == 'esx' and syncEsx or syncQb)
+        SyncReport = { state = not ok and 'failed' or full and 'full' or 'ok', at = os.time() }
+        if ok then SyncReport.people, SyncReport.cars = people, cars end
         if not ok then print('^1[rolecad] ' .. tostring(people) .. '^0')
         elseif first then print('^2[rolecad] ' .. L('synced', people, cars) .. '^0') first = false end
         Wait(math.max(5, Config.SyncInterval) * 60000)

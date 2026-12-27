@@ -6,6 +6,7 @@ Connects a FiveM server to [RoleCAD](https://rolecad.app), a free, hosted dispat
 - **Calls** with `/911` and `/311`, a panic button, and units live on the map
 - **Bodycam**: record up to 60 seconds and add the clip to a file
 - **Radio**: units join the channel of their department in [pma-voice](https://github.com/AvarianKnight/pma-voice) or SaltyChat
+- **Automatic plate alerts** for stolen vehicles and active alerts. On-duty police drivers scan vehicles ahead in the models listed in `Config.Anpr`. Set it to `false` to disable. Manual `/plate` still works.
 - **Sync** of characters, vehicles and licenses from ESX, QBCore and Qbox. It only reads your database.
 
 ## Install
@@ -21,7 +22,7 @@ ensure rolecad
 
 Keep the key secret. It belongs in `server.cfg` only, never in `config.lua`.
 
-Framework sync needs oxmysql. Without a framework, players link themselves with `/cadlink`.
+Check **Settings > FiveM server** after restarting for the latest sync result and the number of characters and vehicles scanned. Framework sync needs oxmysql. Without a framework, players link themselves with `/cadlink`.
 
 ## Commands
 

@@ -5,7 +5,7 @@ lua54 'yes'
 name 'rolecad'
 author 'RoleCAD'
 description 'Tablet, 911 calls, bodycam, radio channels and character sync for rolecad.app'
-version '1.1.1'
+version '1.2.0'
 repository 'https://github.com/RoleCAD/rolecad-fivem'
 
 shared_scripts { 'config.lua', 'locales.lua' }
